@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>What Do I Need From Myself Right Now?</title>
+
+<style>
+:root{
+  --bg:#f7f5fb;--card:rgba(255,255,255,.94);--text:#282433;--muted:#6e687b;
+  --border:#ddd8e8;--accent:#7763a8;--accent-soft:#eee9f8;
+  --soft-green:#edf5f0;--soft-blue:#eef3f8;--soft-warm:#f8f2ea;
+  --shadow:0 14px 40px rgba(75,60,105,.10)
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+background:radial-gradient(circle at top left,rgba(195,184,226,.28),transparent 35%),
+radial-gradient(circle at bottom right,rgba(196,218,214,.22),transparent 38%),var(--bg);
+color:var(--text);line-height:1.5;min-height:100vh}
+.wrap{width:min(900px,calc(100% - 28px));margin:0 auto;padding:28px 0 44px}
+.hero{margin-bottom:18px}.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:8px}
+h1{margin:0 0 8px;font-size:clamp(2rem,6vw,3.4rem);line-height:1;letter-spacing:-.04em}
+.intro{margin:0;color:var(--muted);max-width:720px;font-size:1.02rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);
+padding:clamp(20px,5vw,34px);backdrop-filter:blur(10px)}
+.progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.progress-track{height:8px;flex:1;border-radius:999px;background:#ebe7f1;overflow:hidden}
+.progress-bar{width:0;height:100%;background:var(--accent);transition:width .25s ease}
+.progress-text{font-size:.88rem;color:var(--muted);white-space:nowrap}
+h2{margin:0 0 8px;font-size:clamp(1.45rem,4vw,2rem);line-height:1.2}
+.helper{margin:0 0 22px;color:var(--muted)}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.option{min-height:60px;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:16px;padding:14px 16px;
+text-align:left;font-size:1rem;cursor:pointer;transition:.18s ease}
+.option:hover{border-color:#b9acd6;transform:translateY(-1px)}
+.option.selected{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.option .sub{display:block;color:var(--muted);font-size:.86rem;margin-top:3px;font-weight:400}
+label{display:block;font-weight:750;margin-bottom:7px}
+textarea,input[type="text"]{width:100%;border:1px solid var(--border);border-radius:14px;padding:13px 14px;font:inherit;color:var(--text);background:#fff;resize:vertical}
+textarea{min-height:105px}.field{margin-top:18px}.hint{margin-top:7px;color:var(--muted);font-size:.86rem}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;min-height:46px;padding:0 18px;cursor:pointer;font-weight:700;font:inherit}
+.btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:#efedf3;color:var(--text)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.result-grid{display:grid;gap:14px;margin-top:20px}.result-card{border:1px solid var(--border);border-radius:18px;padding:18px;background:#fff}
+.result-card h3{margin:0 0 8px;font-size:1.05rem}.result-card p{margin:0}
+.pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:800;margin-bottom:10px}
+.exercise{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft-green)}
+.callout{padding:14px 16px;border-radius:14px;background:var(--soft-blue);color:var(--muted);font-size:.92rem;margin-top:18px}
+.reflection{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--soft-warm)}
+.option:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid rgba(119,99,168,.25);outline-offset:2px}
+@media(max-width:640px){.options{grid-template-columns:1fr}.card{border-radius:20px}.wrap{width:min(100% - 18px,900px);padding-top:18px}.actions{flex-direction:column-reverse}.actions .btn{width:100%}}
+</style>
+
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">Self-Compassion Tool</div>
+<h1>What Do I Need From Myself Right Now?</h1>
+<p class="intro">Sometimes self-compassion is comfort. Sometimes it is lowering the demand, asking for help, or choosing one realistic next step.</p>
+</section>
+<section class="card" aria-live="polite">
+<div class="progress-wrap">
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+<div class="progress-text" id="progressText"></div>
+</div>
+<div id="stepContainer"></div>
+</section>
+</main>
+<script>
+(() => {
+  const state={state:"",need:"",action:""};
+  let step=0;const c=document.getElementById("stepContainer");
+  const states=[
+    {v:"overwhelmed",l:"🌊 Overwhelmed",s:"Everything feels like too much."},
+    {v:"ashamed",l:"🫥 Ashamed",s:"I’m judging myself or wanting to disappear."},
+    {v:"exhausted",l:"🪫 Exhausted",s:"I’m running on very little capacity."},
+    {v:"stuck",l:"🧱 Stuck",s:"I know what I need to do, but I can’t get moving."},
+    {v:"hurt",l:"💔 Hurt",s:"Something landed hard and I need care."},
+    {v:"behind",l:"⏳ Behind",s:"I feel pressure to catch up or do more."},
+    {v:"anxious",l:"🌪️ Anxious",s:"My brain is pushing for certainty or action."},
+    {v:"unsure",l:"🤷 Not sure",s:"I just know I’m struggling."}
+  ];
+  const needs={
+    overwhelmed:["Less pressure","A smaller next step","Less stimulation","Permission to pause","Help prioritizing"],
+    ashamed:["Validation","A more accurate story","Forgiveness","Privacy","Connection with someone safe"],
+    exhausted:["Rest","Food / water","Lower expectations","A pause","Permission to do less"],
+    stuck:["A tiny first step","Body doubling","A timer","Less choice","Encouragement"],
+    hurt:["Comfort","Space","Acknowledgment","Connection","Time to process"],
+    behind:["A realistic expectation","One priority","Permission to leave something undone","More time","Help"],
+    anxious:["Grounding","Reassurance from myself","A next step","Permission not to solve it","Less input"],
+    unsure:["A pause","A body check","Food / water","Less pressure","One simple next step"]
+  };
+  const actionMap={
+    "Less pressure":"Take one thing off the list for now.",
+    "A smaller next step":"Shrink the task until the first step feels almost too small.",
+    "Less stimulation":"Reduce one source of noise, light, notifications, or conversation.",
+    "Permission to pause":"Set a short pause and decide again afterward.",
+    "Help prioritizing":"Pick only what truly needs attention next.",
+    "Validation":"Name what makes sense about your reaction without judging it.",
+    "A more accurate story":"Replace the character judgment with a factual sentence.",
+    "Forgiveness":"Let the mistake be a mistake instead of an identity.",
+    "Privacy":"Give yourself space before explaining or performing your feelings.",
+    "Connection with someone safe":"Reach out to one person who tends to feel grounding.",
+    "Rest":"Lie down, sit back, or stop producing for a little while.",
+    "Food / water":"Meet one basic physical need first.",
+    "Lower expectations":"Choose the minimum acceptable version for today.",
+    "A pause":"Stop for a few minutes before making another demand of yourself.",
+    "Permission to do less":"Decide what can be postponed, simplified, or skipped.",
+    "A tiny first step":"Choose one action that takes less than two minutes.",
+    "Body doubling":"Do the task near someone else or while connected to someone.",
+    "A timer":"Work for a short, defined amount of time and stop when it ends.",
+    "Less choice":"Pick the first good-enough option instead of the perfect one.",
+    "Encouragement":"Use language you would actually believe: “I can do one piece.”",
+    "Comfort":"Add warmth, softness, pressure, familiarity, or quiet.",
+    "Space":"Step away from input or interaction if you can.",
+    "Acknowledgment":"Say plainly: “That hurt.”",
+    "Connection":"Ask for presence, not necessarily solutions.",
+    "Time to process":"Delay responding until you know more about what you feel.",
+    "A realistic expectation":"Choose what is reasonable for your actual capacity today.",
+    "One priority":"Pick the one thing that matters most and let the rest wait.",
+    "Permission to leave something undone":"Name one thing you are intentionally not finishing today.",
+    "More time":"Adjust the timeline if it is actually flexible.",
+    "Help":"Ask for support, information, or shared responsibility.",
+    "Grounding":"Orient to the room and notice what is physically here right now.",
+    "Reassurance from myself":"Try: “I don’t know yet, and I can respond when I know more.”",
+    "A next step":"Choose one action that does not require solving the whole problem.",
+    "Permission not to solve it":"Delay the decision or worry on purpose.",
+    "Less input":"Stop checking, researching, or adding new information for a bit.",
+    "A body check":"Notice hunger, tension, temperature, fatigue, and sensory load.",
+    "One simple next step":"Choose the easiest supportive action available."
+  };
+
+  function progress(){const total=3,shown=Math.min(step+1,total);document.getElementById("progressBar").style.width=step>=3?"100%":`${((shown-1)/total)*100}%`;document.getElementById("progressText").textContent=step>=3?"Your support plan":`Step ${shown} of ${total}`}
+  function mount(n){c.innerHTML="";c.appendChild(n)}
+  function shell(t,h=""){const d=document.createElement("div");d.innerHTML=`<h2>${t}</h2>${h?`<p class="helper">${h}</p>`:""}`;return d}
+  function actions(back,next,disabled=false,label="Continue"){const r=document.createElement("div");r.className="actions";const b=document.createElement("button");b.type="button";b.className="btn btn-secondary";b.textContent="Back";b.onclick=back;const n=document.createElement("button");n.type="button";n.className="btn btn-primary";n.textContent=label;n.disabled=disabled;n.onclick=next;r.append(b,n);return r}
+  function set(n){step=n;progress();[s0,s1,s2,s3][n]()}
+  function s0(){const w=shell("What is this moment like?","Pick the closest fit—not the perfect one.");const g=document.createElement("div");g.className="options";states.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="option"+(state.state===o.v?" selected":"");b.innerHTML=`<strong>${o.l}</strong><span class="sub">${o.s}</span>`;b.onclick=()=>{state.state=o.v;set(1)};g.appendChild(b)});w.appendChild(g);mount(w)}
+  function s1(){const w=shell("What do you need from yourself right now?","Choose the thing that would feel supportive, not the thing you think you should need.");const g=document.createElement("div");g.className="options";(needs[state.state]||needs.unsure).forEach(x=>{const b=document.createElement("button");b.type="button";b.className="option"+(state.need===x?" selected":"");b.innerHTML=`<strong>${x}</strong>`;b.onclick=()=>{state.need=x;s1()};g.appendChild(b)});w.append(g,actions(()=>set(0),()=>set(2),!state.need));mount(w)}
+  function s2(){const w=shell("What is one way to give yourself that?","Keep it small enough to actually do.");const suggestion=actionMap[state.need]||"";w.innerHTML+=`<div class="exercise"><strong>A starting idea:</strong> ${suggestion}</div><div class="field"><label for="action">My version</label><textarea id="action" placeholder="What would this look like for you right now?"></textarea></div>`;
+    w.appendChild(actions(()=>set(1),()=>set(3),!state.action.trim(),"Make my plan"));mount(w);const i=document.getElementById("action");i.value=state.action;i.oninput=()=>{state.action=i.value.slice(0,1200);w.querySelector(".btn-primary").disabled=!state.action.trim()}}
+  function s3(){const w=shell("Your support plan","You do not have to earn support by being more productive first.");const label=states.find(x=>x.v===state.state)?.l||state.state;const grid=document.createElement("div");grid.className="result-grid";grid.innerHTML=`<div class="result-card"><span class="pill">Right now</span><p>${label}</p></div><div class="result-card"><span class="pill">What I need from myself</span><p>${state.need}</p></div><div class="result-card"><span class="pill">What that can look like</span><p>${state.action}</p></div>`;
+    const call=document.createElement("div");call.className="callout";call.textContent="Self-compassion is not always soft or passive. Sometimes it looks like rest; sometimes it looks like a boundary, asking for help, or making the next step more realistic.";
+    const row=document.createElement("div");row.className="actions";const r=document.createElement("button");r.type="button";r.className="btn btn-secondary";r.textContent="Start over";r.onclick=()=>{Object.assign(state,{state:"",need:"",action:""});set(0)};const e=document.createElement("button");e.type="button";e.className="btn btn-ghost";e.textContent="Revise";e.onclick=()=>set(1);row.append(r,e);w.append(grid,call,row);mount(w)}
+  set(0);
+})();
+</script>
+</body>
+</html>
